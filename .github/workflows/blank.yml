@@ -1,36 +1,494 @@
-# This is a basic workflow to help you get started with Actions
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد AI التعليمي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-name: CI
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
 
-# Controls when the workflow will run
-on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
 
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
-jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
 
-      # Runs a single command using the runners shell
-      - name: Run a one-line script
-        run: echo Hello, world!
+        .content {
+            padding: 40px 30px;
+        }
 
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
-        run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-section textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        .input-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-answer {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-answer:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-answer:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-clear:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .result-text {
+            color: #333;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            font-size: 1.5em;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-btn:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-content p {
+            margin-bottom: 15px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .close-btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .close-btn:hover {
+            background: #5568d3;
+        }
+
+        .error {
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 55px;
+                height: 55px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 مساعد AI التعليمي</h1>
+            <p>اسأل أي سؤال واحصل على إجابة وشرح مفصل</p>
+        </div>
+
+        <div class="content">
+            <div class="error" id="error"></div>
+
+            <div class="input-section">
+                <label for="question">اكتب سؤالك:</label>
+                <textarea id="question" placeholder="اكتب سؤالك أو اطلب حل مسألة..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-answer" id="answerBtn" onclick="getAnswer()">📝 الإجابة</button>
+                <button class="btn-clear" onclick="clearAll()">🔄 مسح</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>جاري المعالجة...</p>
+            </div>
+
+            <div class="result" id="answerResult">
+                <h3>✅ الإجابة:</h3>
+                <div class="result-text" id="answerText"></div>
+                <button class="btn-answer" onclick="getExplanation()" style="width: 100%; margin-top: 15px;">📚 شرح مفصل</button>
+            </div>
+
+            <div class="result" id="explanationResult">
+                <h3>📚 الشرح المفصل:</h3>
+                <div class="result-text" id="explanationText"></div>
+            </div>
+        </div>
+    </div>
+
+    <button class="footer-btn" onclick="openAbout()" title="معلومات">ℹ️</button>
+
+    <div class="modal" id="aboutModal">
+        <div class="modal-content">
+            <h2>معلومات</h2>
+            <p><strong>🤖 مساعد AI التعليمي</strong></p>
+            <p>تطبيق ويب ذكي لحل المسائل والأسئلة الدراسية بشرح مفصل باستخدام AI.</p>
+            
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+            
+            <p><strong>📋 تفاصيل الكود:</strong></p>
+            <p style="text-align: left; font-size: 0.9em; color: #555;">
+                • <strong>Frontend:</strong> HTML5 + CSS3 + JavaScript<br>
+                • <strong>API:</strong> Groq API (llama-3.3-70b)<br>
+                • <strong>الهدف:</strong> حل أسئلة دراسية مع شرح تفصيلي<br>
+                • <strong>اللغة:</strong> العربية بالكامل<br>
+                • <strong>الاستجابة:</strong> سريعة وفورية
+            </p>
+            
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+            
+            <p><strong>👨‍💻 من طوره:</strong></p>
+            <p> محمد </p>
+            <p style="font-size: 0.9em; color: #667eea;">اصنع بحب ❤️ لتطوير التعليم</p>
+            
+            <button class="close-btn" onclick="closeAbout()">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        let lastQuestion = '';
+
+        async function getAnswer() {
+            const question = document.getElementById('question').value.trim();
+            const error = document.getElementById('error');
+            const loading = document.getElementById('loading');
+            const answerResult = document.getElementById('answerResult');
+            const explanationResult = document.getElementById('explanationResult');
+
+            error.classList.remove('show');
+
+            if (!question) {
+                error.textContent = '❌ الرجاء إدخال سؤال!';
+                error.classList.add('show');
+                return;
+            }
+
+            lastQuestion = question;
+            loading.classList.add('show');
+            answerResult.classList.remove('show');
+            explanationResult.classList.remove('show');
+
+            try {
+                // محاكاة استدعاء API - في الواقع ستستدعي خادمك
+                const response = await simulateAIResponse(question);
+                
+                document.getElementById('answerText').textContent = response.answer;
+                answerResult.classList.add('show');
+                
+            } catch (error) {
+                error.textContent = '❌ حدث خطأ: ' + error.message;
+                error.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        async function getExplanation() {
+            const loading = document.getElementById('loading');
+            const explanationResult = document.getElementById('explanationResult');
+            const error = document.getElementById('error');
+
+            error.classList.remove('show');
+            loading.classList.add('show');
+
+            try {
+                const response = await simulateAIResponse(lastQuestion + ' اشرح الحل بالتفصيل');
+                
+                document.getElementById('explanationText').textContent = response.explanation;
+                explanationResult.classList.add('show');
+                
+            } catch (error) {
+                error.textContent = '❌ حدث خطأ: ' + error.message;
+                error.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        async function simulateAIResponse(question) {
+            // استدعاء API حقيقي من Groq
+            const GROQ_API_KEY = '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'; // ضع مفتاحك هنا
+            
+            try {
+                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${GROQ_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'llama-3.3-70b-versatile',
+                        messages: [{
+                            role: 'system',
+                            content: `أنت مساعد تعليمي متخصص جداً. أجب بدقة عالية على السؤال.
+
+صيغة الرد المطلوبة:
+[الإجابة المباشرة والقصيرة هنا]
+
+---SEPARATOR---
+
+[الشرح التفصيلي والخطوات هنا]
+
+استجب باللغة العربية فقط.`
+                        }, {
+                            role: 'user',
+                            content: question
+                        }],
+                        temperature: 0.7,
+                        max_tokens: 2000
+                    })
+                });
+
+                const data = await response.json();
+                const fullResponse = data.choices[0].message.content;
+                const [answer, explanation] = fullResponse.split('---SEPARATOR---');
+
+                return {
+                    answer: answer.trim(),
+                    explanation: explanation ? explanation.trim() : answer.trim()
+                };
+            } catch (error) {
+                console.error('خطأ API:', error);
+                throw new Error('فشل الاتصال بـ API. تأكد من مفتاح الـ API صحيح.');
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('question').value = '';
+            document.getElementById('answerResult').classList.remove('show');
+            document.getElementById('explanationResult').classList.remove('show');
+            document.getElementById('error').classList.remove('show');
+        }
+
+        function openAbout() {
+            document.getElementById('aboutModal').classList.add('show');
+        }
+
+        function closeAbout() {
+            document.getElementById('aboutModal').classList.remove('show');
+        }
+
+        // إغلاق المودال عند الضغط خارجه
+        window.onclick = function(event) {
+            const modal = document.getElementById('aboutModal');
+            if (event.target === modal) {
+                modal.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
